@@ -1,0 +1,68 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="College Event Management System — Discover, register and manage college events." />
+  <title>{% block title %}College Event Management System{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>" />
+</head>
+<body>
+
+{% if user.is_authenticated %}
+<nav class="navbar">
+  <a href="{% url 'home' %}" class="navbar-brand">
+    <span class="logo-icon">🎓</span>
+    <span>EduEvents</span>
+  </a>
+
+  <div class="navbar-nav">
+    <a href="{% url 'home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+      <span>🏠</span> <span>Events</span>
+    </a>
+    <a href="{% url 'my_events' %}" class="nav-link {% if request.resolver_match.url_name == 'my_events' %}active{% endif %}">
+      <span>📋</span> <span>My Events</span>
+    </a>
+    {% if user.is_staff %}
+    <a href="{% url 'admin_dashboard' %}" class="nav-link {% if 'admin' in request.resolver_match.url_name %}active{% endif %}">
+      <span>⚙️</span> <span>Admin</span>
+      <span class="nav-badge">ADMIN</span>
+    </a>
+    {% endif %}
+    <span class="nav-username">👤 {{ user.username }}</span>
+    <form method="post" action="{% url 'logout' %}" style="display:inline;">
+      {% csrf_token %}
+      <button type="submit" class="btn-logout">Logout</button>
+    </form>
+  </div>
+</nav>
+{% endif %}
+
+{% if messages %}
+<div class="messages-container">
+  {% for message in messages %}
+  <div class="alert alert-{{ message.tags }}">
+    {% if message.tags == 'success' %}✅{% elif message.tags == 'error' %}❌{% elif message.tags == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+    {{ message }}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+<script>
+  // Auto-dismiss alerts after 4 seconds
+  setTimeout(() => {
+    document.querySelectorAll('.alert').forEach(el => {
+      el.style.transition = 'opacity 0.5s';
+      el.style.opacity = '0';
+      setTimeout(() => el.remove(), 500);
+    });
+  }, 4000);
+</script>
+
+</body>
+</html>

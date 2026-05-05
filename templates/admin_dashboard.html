@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard — EduEvents{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1>⚙️ Admin Dashboard</h1>
+    <p>Manage all college events from one place</p>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div class="stat-number">{{ total_events }}</div>
+      <div class="stat-label">Total Events</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">{{ total_registrations }}</div>
+      <div class="stat-label">Total Registrations</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">
+        {% with upcoming=events|length %}
+        {{ upcoming }}
+        {% endwith %}
+      </div>
+      <div class="stat-label">Listed Events</div>
+    </div>
+  </div>
+
+  <!-- Events Table -->
+  <div class="table-card">
+    <div class="table-header">
+      <h2>📋 All Events</h2>
+      <a href="{% url 'add_event' %}" class="btn btn-primary btn-sm">
+        ➕ Add New Event
+      </a>
+    </div>
+
+    {% if events %}
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Event Title</th>
+          <th>Date & Time</th>
+          <th>Location</th>
+          <th>Participants</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for event in events %}
+        <tr>
+          <td style="color: var(--text-muted);">{{ forloop.counter }}</td>
+          <td>
+            <strong>{{ event.title }}</strong>
+            <br/>
+            <small style="color: var(--text-muted);">{{ event.description|truncatechars:50 }}</small>
+          </td>
+          <td>
+            <div>{{ event.date|date:"d M Y" }}</div>
+            <small style="color: var(--text-muted);">{{ event.date|time:"g:i A" }}</small>
+          </td>
+          <td>{{ event.location }}</td>
+          <td>
+            <a href="{% url 'event_participants' event.id %}" class="participant-badge">
+              👥 {{ event.get_participant_count }}
+            </a>
+          </td>
+          <td>
+            <div class="table-actions">
+              <a href="{% url 'edit_event' event.id %}" class="btn btn-warning btn-sm">
+                ✏️ Edit
+              </a>
+              <form method="post" action="{% url 'delete_event' event.id %}"
+                    onsubmit="return confirm('Delete \'{{ event.title }}\'? This cannot be undone.')">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm">🗑️ Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <h3>No Events Created Yet</h3>
+      <p>Add your first event to get started!</p>
+      <a href="{% url 'add_event' %}" class="btn btn-primary" style="margin-top: 1.5rem;">
+        ➕ Add First Event
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

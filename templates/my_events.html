@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}My Registered Events — EduEvents{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1>📋 My Registered Events</h1>
+    <p>All events you have signed up for</p>
+  </div>
+
+  {% if registrations %}
+  <div class="my-events-list">
+    {% for reg in registrations %}
+    <div class="my-event-card">
+      <div class="my-event-info">
+        <h3>
+          {% if reg.event.date < now %}⏰{% else %}🎯{% endif %}
+          {{ reg.event.title }}
+        </h3>
+        <div class="my-event-meta">
+          <span>📅 {{ reg.event.date|date:"D, d M Y" }} at {{ reg.event.date|time:"g:i A" }}</span>
+          <span>📍 {{ reg.event.location }}</span>
+          <span>🕐 Registered on {{ reg.timestamp|date:"d M Y" }}</span>
+          {% if reg.event.date < now %}
+            <span style="color: var(--text-muted);">— Event has ended</span>
+          {% else %}
+            <span style="color: #10b981;">— Upcoming</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 8px; flex-shrink: 0;">
+        {% if reg.event.date >= now %}
+        <form method="post" action="{% url 'cancel_registration' reg.id %}"
+              onsubmit="return confirm('Cancel registration for \'{{ reg.event.title }}\'?')">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger btn-sm">
+            ❌ Cancel
+          </button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div style="text-align:center; margin-top: 2.5rem;">
+    <a href="{% url 'home' %}" class="btn btn-outline">
+      ← Browse More Events
+    </a>
+  </div>
+
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">🎫</div>
+    <h3>No Registrations Yet</h3>
+    <p>You haven't registered for any events. Explore available events!</p>
+    <a href="{% url 'home' %}" class="btn btn-primary" style="margin-top: 1.5rem;">
+      🔍 Browse Events
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

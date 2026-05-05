@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}Participants — {{ event.title }} — EduEvents{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1>👥 Participants</h1>
+    <p>{{ event.title }}</p>
+  </div>
+
+  <!-- Event Info Card -->
+  <div class="participants-header">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <h2 style="font-size: 1.4rem; margin-bottom: 0.5rem;">{{ event.title }}</h2>
+        <div style="display: flex; gap: 1.5rem; flex-wrap: wrap;">
+          <span style="color: var(--text-secondary); font-size: 0.9rem;">📅 {{ event.date|date:"D, d M Y" }} at {{ event.date|time:"g:i A" }}</span>
+          <span style="color: var(--text-secondary); font-size: 0.9rem;">📍 {{ event.location }}</span>
+        </div>
+      </div>
+      <div>
+        <span class="participant-badge">
+          👥 {{ registrations.count }} Registered
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Participants Table -->
+  <div class="table-card">
+    <div class="table-header">
+      <h2>📋 Registered Students</h2>
+      <a href="{% url 'admin_dashboard' %}" class="btn btn-outline btn-sm">← Back to Dashboard</a>
+    </div>
+
+    {% if registrations %}
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Student Name</th>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Registered On</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for reg in registrations %}
+        <tr>
+          <td style="color: var(--text-muted);">{{ forloop.counter }}</td>
+          <td>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div style="
+                width: 36px; height: 36px;
+                border-radius: 50%;
+                background: var(--gradient);
+                display: flex; align-items: center; justify-content: center;
+                font-weight: 700; font-size: 0.9rem; color: white; flex-shrink: 0;">
+                {{ reg.user.username|slice:":1"|upper }}
+              </div>
+              <span>{{ reg.user.get_full_name|default:reg.user.username }}</span>
+            </div>
+          </td>
+          <td>@{{ reg.user.username }}</td>
+          <td>{{ reg.user.email|default:"—" }}</td>
+          <td>
+            {{ reg.timestamp|date:"d M Y" }}
+            <br/>
+            <small style="color: var(--text-muted);">{{ reg.timestamp|time:"g:i A" }}</small>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">👤</div>
+      <h3>No Participants Yet</h3>
+      <p>No students have registered for this event.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

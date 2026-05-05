@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} Event — EduEvents{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1>{% if action == 'Add' %}➕ Add New Event{% else %}✏️ Edit Event{% endif %}</h1>
+    <p>{% if action == 'Add' %}Create a new event for students{% else %}Update the event details{% endif %}</p>
+  </div>
+
+  <div class="form-card">
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label class="form-label" for="title">Event Title *</label>
+        <input
+          type="text"
+          id="title"
+          name="title"
+          class="form-control"
+          placeholder="e.g. Annual Tech Fest 2025"
+          value="{{ event.title|default:'' }}"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="description">Description *</label>
+        <textarea
+          id="description"
+          name="description"
+          class="form-control"
+          placeholder="Describe the event in detail..."
+          required
+        >{{ event.description|default:'' }}</textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="date">Date & Time *</label>
+          <input
+            type="datetime-local"
+            id="date"
+            name="date"
+            class="form-control"
+            value="{% if event %}{{ event.date|date:'Y-m-d' }}T{{ event.date|time:'H:i' }}{% endif %}"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="location">Location *</label>
+          <input
+            type="text"
+            id="location"
+            name="location"
+            class="form-control"
+            placeholder="e.g. Main Auditorium, Block A"
+            value="{{ event.location|default:'' }}"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="image_url">Event Image URL <small style="font-weight:400; text-transform:none;">(Optional)</small></label>
+        <input
+          type="url"
+          id="image_url"
+          name="image_url"
+          class="form-control"
+          placeholder="https://example.com/image.jpg"
+          value="{{ event.image_url|default:'' }}"
+        />
+        <small style="color: var(--text-muted); font-size: 0.8rem; margin-top: 4px; display: block;">
+          Paste an image URL for the event card. Leave blank to use auto emoji icon.
+        </small>
+      </div>
+
+      <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+        <button type="submit" class="btn btn-primary">
+          {% if action == 'Add' %}➕ Create Event{% else %}💾 Save Changes{% endif %}
+        </button>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline">← Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
